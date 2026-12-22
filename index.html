@@ -51,21 +51,23 @@
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-end;
-    padding: 0 22px 8px 22px;
+    padding: 0 20px 6px 20px;
     min-height: 0;
     overflow: hidden;
   }
 
   .history {
     color: #8a8a8a;
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 300;
     letter-spacing: -0.3px;
-    height: 30px;
+    height: 28px;
     opacity: 0;
     transition: opacity 0.12s ease;
     margin-bottom: 2px;
     white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   .history.show { opacity: 1; }
@@ -74,22 +76,23 @@
     color: #fff;
     font-size: 96px;
     font-weight: 200;
-    letter-spacing: -2.5px;
+    letter-spacing: -3px;
     line-height: 1;
     text-align: right;
     width: 100%;
     overflow: hidden;
     white-space: nowrap;
-    transition: font-size 0.08s ease;
+    transition: font-size 0.06s ease;
     font-variant-numeric: tabular-nums;
+    /* El tamaño se ajusta por JS según el ancho */
   }
 
-  /* Teclado estilo iOS 18: 4 columnas, botones redondos compactos */
+  /* Teclado estilo iOS 18 */
   .buttons {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 12px;
-    padding: 0 14px 14px 14px;
+    padding: 0 14px 12px 14px;
   }
 
   .btn {
@@ -126,7 +129,7 @@
 
   .btn.op {
     background: #ff9f0a;
-    font-size: 42px;
+    font-size: 44px;
     font-weight: 400;
   }
 
@@ -137,7 +140,13 @@
     color: #ff9f0a;
   }
 
-  /* Iconos SVG para AC/C y borrar */
+  /* Iconos SVG de operadores, con trazo fino como iOS */
+  .btn.op .op-icon {
+    width: 36px;
+    height: 36px;
+    display: block;
+  }
+
   .btn .icon {
     width: 30px;
     height: 30px;
@@ -147,17 +156,13 @@
   .btn.clear .txt { font-size: 28px; }
 
   @media (max-height: 780px) {
-    .result { font-size: 76px; }
-    .btn { font-size: 32px; }
-    .btn.op { font-size: 36px; }
     .buttons { gap: 10px; padding: 0 12px 10px 12px; }
+    .btn.op .op-icon { width: 32px; height: 32px; }
   }
 
   @media (max-height: 680px) {
-    .result { font-size: 64px; }
-    .btn { font-size: 28px; }
-    .btn.op { font-size: 32px; }
     .buttons { gap: 8px; padding: 0 10px 8px 10px; }
+    .btn.op .op-icon { width: 28px; height: 28px; }
   }
 </style>
 </head>
@@ -168,32 +173,58 @@
       <div class="result" id="result">0</div>
     </div>
     <div class="buttons" id="buttons">
-      <!-- Botón AC / C / borrar -->
-      <button class="btn func clear" id="clearBtn" data-action="clear">
-        <span class="txt">AC</span>
-      </button>
+      <button class="btn func clear" id="clearBtn" data-action="clear"><span class="txt">AC</span></button>
       <button class="btn func" data-action="sign">+/−</button>
       <button class="btn func" data-action="percent">%</button>
-      <button class="btn op" data-action="divide">÷</button>
+      <!-- ÷ -->
+      <button class="btn op" data-action="divide">
+        <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
+          <circle cx="18" cy="9" r="2.2"/>
+          <rect x="8" y="16.5" width="20" height="2.6" rx="1.3"/>
+          <circle cx="18" cy="27" r="2.2"/>
+        </svg>
+      </button>
 
       <button class="btn" data-num="7">7</button>
       <button class="btn" data-num="8">8</button>
       <button class="btn" data-num="9">9</button>
-      <button class="btn op" data-action="multiply">×</button>
+      <!-- × -->
+      <button class="btn op" data-action="multiply">
+        <svg class="op-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+          <path d="M10 10 L26 26 M26 10 L10 26"/>
+        </svg>
+      </button>
 
       <button class="btn" data-num="4">4</button>
       <button class="btn" data-num="5">5</button>
       <button class="btn" data-num="6">6</button>
-      <button class="btn op" data-action="subtract">−</button>
+      <!-- − -->
+      <button class="btn op" data-action="subtract">
+        <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
+          <rect x="8" y="16.5" width="20" height="2.6" rx="1.3"/>
+        </svg>
+      </button>
 
       <button class="btn" data-num="1">1</button>
       <button class="btn" data-num="2">2</button>
       <button class="btn" data-num="3">3</button>
-      <button class="btn op" data-action="add">+</button>
+      <!-- + -->
+      <button class="btn op" data-action="add">
+        <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
+          <rect x="8" y="16.5" width="20" height="2.6" rx="1.3"/>
+          <rect x="16.7" y="8" width="2.6" height="20" rx="1.3"/>
+        </svg>
+      </button>
 
       <button class="btn" data-num="0">0</button>
       <button class="btn" data-action="decimal">.</button>
-      <button class="btn op" data-action="equals">=</button>
+      <!-- = -->
+      <button class="btn op" data-action="equals">
+        <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
+          <rect x="8" y="12.2" width="20" height="2.6" rx="1.3"/>
+          <rect x="8" y="21.2" width="20" height="2.6" rx="1.3"/>
+        </svg>
+      </button>
     </div>
   </div>
 
@@ -213,19 +244,13 @@
   let lastOp = null;
   let lastOperand = null;
 
-  // --- Truco ---
-  // Solo existe el caso de DOBLE IGUAL.
-  // trickValue: valor a mostrar en la próxima evaluación de una operación.
-  // trickShown: true si el último '=' mostró el truco (para alternar con real).
-  // armedFirstEquals: tras el primer '=' de un número virgen se muestra 0 y se
-  //                   arma. Un segundo '=' fija trickValue = armedNumber.
+  // --- Truco (solo doble igual) ---
   let trickValue = null;
   let trickShown = false;
   let armedFirstEquals = false;
   let armedNumber = '';
   let lastRealResult = null;
 
-  const MAX_DIGITS = 9;
   const MAGIC_DATETIME = '111';
 
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -235,55 +260,52 @@
     return `${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}${pad2(now.getHours())}${pad2(now.getMinutes())}`;
   }
 
-  // Formato de números como iOS: usa notación compacta en grupos de 3 con
-  // puntos suspensivos cuando hay > 9 dígitos, para que quepa como en la app.
+  // --- Formato de números como iOS ---
+  // Sin límite de caracteres: muestra todos los dígitos, el tamaño de fuente
+  // se ajusta por JS para que quepan en una línea.
   function formatForDisplay(raw) {
     if (raw === 'Error') return 'Error';
 
-    // Si es una fecha congelada (12 dígitos sin punto ni signo), mostrar
-    // con separadores de miles normales, pero compacto si es muy larga.
-    const isDate = raw.length === 12 && /^\d{12}$/.test(raw);
-
     if (raw.includes('.')) {
       const [intPart, decPart] = raw.split('.');
+      // Si es notación científica, devolver tal cual
+      if (intPart.includes('e') || intPart.includes('E')) return raw;
       const intFmt = Number(intPart).toLocaleString('en-US', { maximumFractionDigits: 0 });
       return intFmt + '.' + decPart;
     }
 
+    // Notación científica
+    if (/e/i.test(raw)) return raw;
+
     const n = Number(raw);
     if (!isFinite(n)) return 'Error';
 
-    // Números enteros grandes -> formato con comas
-    // Si la longitud formateada supera ~11 chars, comprimir con '…'
-    const formatted = n.toLocaleString('en-US', { maximumFractionDigits: 9 });
-    if (formatted.length > 12) {
-      // Comprimir tipo iOS: 1.23… (primeros 3 dígitos + …)
-      const abs = Math.abs(n);
-      if (abs >= 1e9) {
-        // Usar notación compacta: primeros dígitos + …
-        const s = n.toLocaleString('en-US', { maximumFractionDigits: 0 });
-        const clean = s.replace(/,/g, '');
-        return clean.slice(0, 3) + '…';
-      }
-      return formatted;
+    // Enteros: separador de miles (como iOS) sin comprimir
+    return n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  }
+
+  // Ajusta el tamaño de la fuente del resultado para que quepa en una línea
+  // sin cortar caracteres. Mide el ancho real y reduce si es necesario.
+  function fitResultFontSize(text) {
+    const container = resultEl.parentElement;
+    const maxWidth = container.clientWidth - 40; // padding lateral
+    // Empezar desde el tamaño base más grande
+    resultEl.style.fontSize = '96px';
+    // Medir mientras el texto exceda el ancho
+    let size = 96;
+    const minSize = 20;
+    while (resultEl.scrollWidth > maxWidth && size > minSize) {
+      size -= 2;
+      resultEl.style.fontSize = size + 'px';
     }
-    return formatted;
   }
 
   function updateDisplay() {
     const displayText = formatForDisplay(currentInput);
     resultEl.textContent = displayText;
+    fitResultFontSize(displayText);
 
-    // Ajuste de tamaño de fuente según longitud (como iOS)
-    const len = displayText.length;
-    if (len > 10) resultEl.style.fontSize = '52px';
-    else if (len > 9) resultEl.style.fontSize = '58px';
-    else if (len > 8) resultEl.style.fontSize = '66px';
-    else if (len > 7) resultEl.style.fontSize = '74px';
-    else if (len > 6) resultEl.style.fontSize = '82px';
-    else resultEl.style.fontSize = '';
-
-    // Historial: solo operación pendiente
+    // Historial
     if (pendingOp && previousValue !== null) {
       const opSymbol = { add: '+', subtract: '−', multiply: '×', divide: '÷' }[pendingOp];
       historyEl.textContent = formatForDisplay(String(previousValue)) + ' ' + opSymbol;
@@ -292,7 +314,6 @@
       historyEl.classList.remove('show');
     }
 
-    // Botón AC / C / borrar icon
     updateClearButton();
 
     // Operador seleccionado
@@ -306,13 +327,10 @@
   const ICON_DEL = '<svg class="icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h13a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H11L3 15l8-9z"/><path d="M15 11l6 8M21 11l-6 8"/></svg>';
 
   function updateClearButton() {
-    // Regla: si el usuario ya escribió algún dígito nuevo (no está en 0 inicial),
-    // mostrar icono de borrar. Si está en 0 inicial (incluso tras el truco),
-    // mostrar "AC" como texto.
-    const atInitialZero = currentInput === '0' && !pendingOp && !justEvaluated
-      && !armedFirstEquals && trickValue === null;
     const showAC = currentInput === '0' && !pendingOp
       && (!justEvaluated || armedFirstEquals || trickValue !== null);
+    const atInitialZero = currentInput === '0' && !pendingOp && !justEvaluated
+      && !armedFirstEquals && trickValue === null;
 
     if (showAC || atInitialZero) {
       clearBtn.innerHTML = '<span class="txt">AC</span>';
@@ -339,8 +357,6 @@
     }
   }
 
-  // Reset visual falso: muestra 0 y deja todo "como si estuviera reseteada",
-  // pero conserva trickValue si lo hay.
   function showFakeReset() {
     currentInput = '0';
     previousValue = null;
@@ -369,8 +385,7 @@
         justEvaluated = false;
         trickShown = false;
       } else {
-        const digitsOnly = currentInput.replace('-', '').replace('.', '');
-        if (digitsOnly.length >= MAX_DIGITS) return;
+        // SIN límite de dígitos: se pueden escribir todos los que se quieran
         if (currentInput === '0') currentInput = digit;
         else currentInput += digit;
       }
@@ -406,21 +421,16 @@
 
   function clearAll() {
     if (clearBtn.dataset.mode === 'del') {
-      // Borrar último dígito
       cancelArmed();
-      if (currentInput === 'Error') {
-        currentInput = '0';
-      } else if (currentInput.length > 1 && !justEvaluated) {
-        currentInput = currentInput.slice(0, -1);
-      } else {
-        currentInput = '0';
-      }
+      if (currentInput === 'Error') currentInput = '0';
+      else if (currentInput.length > 1 && !justEvaluated) currentInput = currentInput.slice(0, -1);
+      else currentInput = '0';
       waitingForOperand = false;
       justEvaluated = false;
       updateDisplay();
       return;
     }
-    // AC: reiniciar todo (incluido truco)
+    // AC
     currentInput = '0';
     previousValue = null;
     pendingOp = null;
@@ -449,11 +459,7 @@
     cancelArmed();
     if (currentInput === 'Error') return;
     let value = parseFloat(currentInput);
-    if (!isFinite(value)) {
-      currentInput = 'Error';
-      updateDisplay();
-      return;
-    }
+    if (!isFinite(value)) { currentInput = 'Error'; updateDisplay(); return; }
     if (pendingOp === 'add' || pendingOp === 'subtract') {
       const base = previousValue ?? 0;
       value = (base * value) / 100;
@@ -468,12 +474,8 @@
   function cleanNumber(num) {
     if (!isFinite(num)) return 'Error';
     let str = num.toPrecision(12);
-    if (str.includes('.')) {
-      str = str.replace(/0+$/, '').replace(/\.$/, '');
-    }
-    if (Math.abs(num) < 1e-9 && num !== 0) {
-      str = num.toExponential(5);
-    }
+    if (str.includes('.')) str = str.replace(/0+$/, '').replace(/\.$/, '');
+    if (Math.abs(num) < 1e-9 && num !== 0) str = num.toExponential(5);
     return str;
   }
 
@@ -526,12 +528,7 @@
   }
 
   function equals() {
-    // --- Caso 1 eliminado ---
-    // Solo queda el DOBLE IGUAL para activar el truco.
-
-    // --- Caso A: segundo '=' consecutivo tras un número virgen ---
-    // Primer '=' ya mostró 0 y armó. Ahora fijamos el truco con el
-    // PRIMER número que se escribió y seguimos mostrando 0 (AC visible).
+    // --- Caso A: segundo '=' consecutivo (fija el truco) ---
     if (armedFirstEquals) {
       armedFirstEquals = false;
       trickValue = armedNumber;
@@ -542,12 +539,8 @@
       return;
     }
 
-    // --- Caso B: '=' sobre un número virgen (PRIMER '=') ---
-    // Este primer '=' NUNCA activa el truco: muestra 0 (reset falso) y arma
-    // la espera del segundo '='.
+    // --- Caso B: primer '=' sobre número virgen ---
     if (isFreshNumber()) {
-      // 111 = : captura fecha congelada, muestra 0 y deja listo el truco
-      // (la fecha se disparará en la próxima operación o en el siguiente '=').
       if (currentInput === MAGIC_DATETIME) {
         trickValue = captureDateTime();
         showFakeReset();
@@ -555,8 +548,6 @@
         updateDisplay();
         return;
       }
-
-      // Número normal: primer '=' -> 0 y armamos
       armedFirstEquals = true;
       armedNumber = currentInput;
       showFakeReset();
@@ -564,12 +555,11 @@
       return;
     }
 
-    // --- Caso C: '=' tras una operación o tras un truco mostrado ---
+    // --- Caso C: '=' tras operación o tras truco mostrado ---
     if (currentInput === 'Error') return;
     const currentValue = parseFloat(currentInput);
     if (!isFinite(currentValue)) return;
 
-    // Si la última evaluación mostró el truco, alternamos al resultado real
     if (trickShown) {
       trickShown = false;
       if (lastRealResult !== null) currentInput = lastRealResult;
@@ -580,7 +570,6 @@
       return;
     }
 
-    // Si hay un truco armado y aún no se ha mostrado, lo mostramos AHORA
     if (trickValue !== null) {
       let realResult = null;
       if (pendingOp && previousValue !== null) {
@@ -599,7 +588,7 @@
       return;
     }
 
-    // --- Caso D: '=' normal de la calculadora ---
+    // --- Caso D: '=' normal ---
     if (pendingOp && previousValue !== null) {
       const result = performOperation(previousValue, currentValue, pendingOp);
       if (result === 'Error') {
@@ -631,7 +620,7 @@
     updateDisplay();
   }
 
-  // --- Eventos con pointerdown para que iOS no se coma toques ---
+  // --- Eventos ---
   let lastPointerTime = 0;
 
   function handleButton(btn) {
@@ -660,22 +649,19 @@
     if (!btn) return;
     e.preventDefault();
     const now = Date.now();
-    if (now - lastPointerTime < 40) return; // evitar doble disparo
+    if (now - lastPointerTime < 40) return;
     lastPointerTime = now;
     handleButton(btn);
   });
 
-  // Fallback click para teclado/navegadores sin pointerdown
   buttonsEl.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
-    // Si pointerdown ya lo manejó, ignorar
     const now = Date.now();
     if (now - lastPointerTime < 300) return;
     handleButton(btn);
   });
 
-  // Teclado físico
   document.addEventListener('keydown', (e) => {
     const key = e.key;
     if (key >= '0' && key <= '9') inputDigit(key);
@@ -702,6 +688,11 @@
     if (now - lastTouchEnd <= 300) e.preventDefault();
     lastTouchEnd = now;
   }, { passive: false });
+
+  // Reajustar fuente al rotar o cambiar tamaño
+  window.addEventListener('resize', () => {
+    fitResultFontSize(resultEl.textContent || '0');
+  });
 
   updateDisplay();
 })();
