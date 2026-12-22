@@ -21,7 +21,7 @@
   html, body {
     height: 100%;
     background: #000;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
     overflow: hidden;
     overscroll-behavior: none;
   }
@@ -45,30 +45,53 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
 
+  .topbar {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    flex-shrink: 0;
+  }
+
+  .history-toggle {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 26px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .history-toggle.show { opacity: 1; }
+
+  .history-toggle span {
+    display: block;
+    height: 2px;
+    border-radius: 1px;
+    background: #ff9f0a;
+  }
+
   .display {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-end;
-    padding: 0 24px 8px 24px;
+    padding: 0 24px 10px 24px;
     min-height: 0;
     overflow: hidden;
   }
 
   .history {
     color: #8a8a8a;
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 300;
-    letter-spacing: -0.3px;
-    height: 30px;
+    letter-spacing: -0.5px;
+    height: 32px;
     opacity: 0;
     transition: opacity 0.12s ease;
-    margin-bottom: 2px;
+    margin-bottom: 4px;
     white-space: nowrap;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .history.show { opacity: 1; }
@@ -78,21 +101,19 @@
     font-size: 96px;
     font-weight: 200;
     letter-spacing: -2.5px;
-    line-height: 1;
+    line-height: 1.05;
     text-align: right;
     width: 100%;
-    overflow: hidden;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-    transition: font-size 0.08s ease;
   }
 
-  /* Teclado 4 columnas, pero última fila con 3 elementos (icono, 0 ancho, =) */
   .buttons {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    padding: 0 14px 16px 14px;
+    gap: 13px;
+    padding: 0 16px 26px 16px;
+    flex-shrink: 0;
   }
 
   .btn {
@@ -100,34 +121,34 @@
     width: 100%;
     border-radius: 50%;
     border: none;
-    font-size: 36px;
+    font-size: 38px;
     font-weight: 400;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
-    transition: background-color 0.1s ease;
     color: #fff;
-    background: #2c2c2e;
+    background: #333333;
     font-family: inherit;
     line-height: 1;
     position: relative;
     touch-action: manipulation;
+    transition: background-color 0.08s ease;
   }
 
   .btn:active { background: #737373; }
 
   .btn.func {
-    background: #a5a5a5;
-    color: #000;
-    font-weight: 500;
+    background: #5c5c5e;
+    color: #fff;
+    font-weight: 400;
   }
 
-  .btn.func:active { background: #d9d9d9; }
+  .btn.func:active { background: #8e8e93; }
 
   .btn.op {
     background: #ff9f0a;
-    font-size: 42px;
+    font-size: 50px;
     font-weight: 400;
   }
 
@@ -138,57 +159,55 @@
     color: #ff9f0a;
   }
 
-  /* Fila inferior: icono (1 col) + 0 alargado (2 col) + = (1 col) */
   .btn.calc-icon {
-    grid-column: span 1;
-    font-size: 30px;
+    background: #333333;
+    color: #fff;
+  }
+  .btn.calc-icon:active { background: #737373; }
+
+  /* Icono calculadora: proporción normal, ligeramente vertical, relleno invertido */
+  .btn.calc-icon .icon {
+    width: 27px;
+    height: 32px;
   }
 
-  .btn.zero {
-    grid-column: span 2;
-    aspect-ratio: auto;
-    border-radius: 50px;
-    justify-content: flex-start;
-    padding-left: 34px;
-    font-size: 36px;
-  }
-
-  .btn.clear .txt { font-size: 28px; }
-
-  .btn .icon {
+  .btn.clear .icon {
     width: 30px;
     height: 30px;
-    display: block;
   }
 
-  .btn.calc-icon .icon {
-    width: 34px;
-    height: 34px;
+  .btn.clear .txt {
+    font-size: 32px;
   }
 
   @media (max-height: 780px) {
-    .result { font-size: 76px; }
+    .result { font-size: 78px; }
     .btn { font-size: 32px; }
-    .btn.op { font-size: 36px; }
-    .btn.zero { font-size: 32px; }
-    .buttons { gap: 10px; padding: 0 12px 12px 12px; }
+    .btn.op { font-size: 42px; }
+    .buttons { gap: 10px; padding: 0 13px 18px 13px; }
   }
 
   @media (max-height: 680px) {
     .result { font-size: 64px; }
     .btn { font-size: 28px; }
-    .btn.op { font-size: 32px; }
-    .btn.zero { font-size: 28px; }
-    .buttons { gap: 8px; padding: 0 10px 10px 10px; }
+    .btn.op { font-size: 36px; }
+    .buttons { gap: 8px; padding: 0 11px 14px 11px; }
   }
 </style>
 </head>
 <body>
   <div class="phone">
+    <div class="topbar">
+      <div class="history-toggle" id="historyToggle">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
     <div class="display">
       <div class="history" id="history"></div>
       <div class="result" id="result">0</div>
     </div>
+
     <div class="buttons" id="buttons">
       <button class="btn func clear" id="clearBtn" data-action="clear">
         <span class="txt">AC</span>
@@ -212,20 +231,22 @@
       <button class="btn" data-num="3">3</button>
       <button class="btn op" data-action="add">+</button>
 
-      <!-- Fila inferior: icono calculadora | 0 alargado | . | = -->
       <button class="btn calc-icon" data-action="calc-icon" aria-label="Calculadora">
-        <svg class="icon" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="6" y="3" width="22" height="28" rx="5"/>
-          <rect x="10" y="7" width="14" height="6" rx="1.5"/>
-          <circle cx="11.5" cy="18" r="1.4" fill="currentColor" stroke="none"/>
-          <circle cx="17" cy="18" r="1.4" fill="currentColor" stroke="none"/>
-          <circle cx="22.5" cy="18" r="1.4" fill="currentColor" stroke="none"/>
-          <circle cx="11.5" cy="23" r="1.4" fill="currentColor" stroke="none"/>
-          <circle cx="17" cy="23" r="1.4" fill="currentColor" stroke="none"/>
-          <circle cx="22.5" cy="23" r="1.4" fill="currentColor" stroke="none"/>
+        <svg class="icon" viewBox="0 0 27 32" fill="none">
+          <rect x="2" y="1" width="23" height="30" rx="4.5" fill="#fff"/>
+          <rect x="5.5" y="4.5" width="16" height="5.5" rx="1.5" fill="#333333"/>
+          <circle cx="7.8" cy="14.5" r="1.5" fill="#333333"/>
+          <circle cx="13.5" cy="14.5" r="1.5" fill="#333333"/>
+          <circle cx="19.2" cy="14.5" r="1.5" fill="#333333"/>
+          <circle cx="7.8" cy="19.5" r="1.5" fill="#333333"/>
+          <circle cx="13.5" cy="19.5" r="1.5" fill="#333333"/>
+          <circle cx="19.2" cy="19.5" r="1.5" fill="#333333"/>
+          <circle cx="7.8" cy="24.5" r="1.5" fill="#333333"/>
+          <circle cx="13.5" cy="24.5" r="1.5" fill="#333333"/>
+          <circle cx="19.2" cy="24.5" r="1.5" fill="#333333"/>
         </svg>
       </button>
-      <button class="btn zero" data-num="0">0</button>
+      <button class="btn" data-num="0">0</button>
       <button class="btn" data-action="decimal">.</button>
       <button class="btn op" data-action="equals">=</button>
     </div>
@@ -237,8 +258,8 @@
   const historyEl = document.getElementById('history');
   const buttonsEl = document.getElementById('buttons');
   const clearBtn = document.getElementById('clearBtn');
+  const historyToggle = document.getElementById('historyToggle');
 
-  // --- Estado normal ---
   let currentInput = '0';
   let previousValue = null;
   let pendingOp = null;
@@ -247,7 +268,6 @@
   let lastOp = null;
   let lastOperand = null;
 
-  // --- Truco ---
   let trickValue = null;
   let trickShown = false;
   let armedFirstEquals = false;
@@ -264,8 +284,6 @@
     return `${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}${pad2(now.getHours())}${pad2(now.getMinutes())}`;
   }
 
-  // Formato de número con separadores de miles, como iOS.
-  // NO recorta: ajustamos la fuente para que siempre quepa.
   function formatNumber(numStr) {
     if (numStr === 'Error') return 'Error';
     if (numStr.includes('.')) {
@@ -278,31 +296,31 @@
     return n.toLocaleString('en-US', { maximumFractionDigits: 9 });
   }
 
-  // Ajuste de fuente para que SIEMPRE quepa en una sola línea sin recortarse
-  function fitFont(text) {
+  function fitResultFont(text) {
     const len = text.length;
-    // Escala estilo iOS: 96px para pocos caracteres, baja según crece
     if (len <= 6) return 96;
-    if (len <= 7) return 88;
-    if (len <= 8) return 80;
-    if (len <= 9) return 72;
-    if (len <= 10) return 64;
-    if (len <= 11) return 58;
-    if (len <= 12) return 52;
-    if (len <= 13) return 48;
-    if (len <= 14) return 44;
-    if (len <= 15) return 40;
-    if (len <= 16) return 36;
-    if (len <= 18) return 32;
-    return 28;
+    if (len === 7) return 84;
+    if (len === 8) return 74;
+    if (len === 9) return 66;
+    if (len === 10) return 58;
+    if (len === 11) return 52;
+    if (len === 12) return 46;
+    if (len === 13) return 42;
+    if (len === 14) return 38;
+    if (len === 15) return 34;
+    if (len === 16) return 31;
+    if (len <= 18) return 27;
+    return 23;
   }
 
   function updateDisplay() {
     const displayText = formatNumber(currentInput);
     resultEl.textContent = displayText;
-    resultEl.style.fontSize = fitFont(displayText) + 'px';
+    resultEl.style.fontSize = fitResultFont(displayText) + 'px';
 
-    // Historial
+    const isZeroState = currentInput === '0' && !pendingOp;
+    historyToggle.classList.toggle('show', isZeroState);
+
     if (pendingOp && previousValue !== null) {
       const opSymbol = { add: '+', subtract: '−', multiply: '×', divide: '÷' }[pendingOp];
       historyEl.textContent = formatNumber(String(previousValue)) + ' ' + opSymbol;
@@ -313,7 +331,6 @@
 
     updateClearButton();
 
-    // Operador seleccionado
     buttonsEl.querySelectorAll('.op').forEach(b => b.classList.remove('selected'));
     if (pendingOp && waitingForOperand) {
       const activeBtn = buttonsEl.querySelector(`[data-action="${pendingOp}"]`);
@@ -321,13 +338,11 @@
     }
   }
 
-  const ICON_DEL = '<svg class="icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h13a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H11L3 15l8-9z"/><path d="M15 11l6 8M21 11l-6 8"/></svg>';
+  const ICON_DEL = '<svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7h13a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H12L4 16l8-9z"/><path d="M15 12l6 8M21 12l-6 8"/></svg>';
 
   function updateClearButton() {
-    // Si está mostrando 0 inicial (incluido tras truco/fake reset) -> AC
-    // Si hay dígitos escritos -> icono borrar
-    const showingFreshZero = currentInput === '0' && !pendingOp;
-    if (showingFreshZero) {
+    const isZeroState = currentInput === '0' && !pendingOp;
+    if (isZeroState) {
       clearBtn.innerHTML = '<span class="txt">AC</span>';
       clearBtn.dataset.mode = 'ac';
     } else {
@@ -430,7 +445,6 @@
       updateDisplay();
       return;
     }
-    // AC
     currentInput = '0';
     previousValue = null;
     pendingOp = null;
@@ -536,7 +550,6 @@
   }
 
   function equals() {
-    // A) segundo '=' tras número virgen -> fijar truco
     if (armedFirstEquals) {
       armedFirstEquals = false;
       trickValue = armedNumber;
@@ -547,7 +560,6 @@
       return;
     }
 
-    // B) primer '=' sobre número virgen -> 0 + AC, arma (o 111 -> fecha)
     if (isFreshNumber()) {
       if (currentInput === MAGIC_DATETIME) {
         trickValue = captureDateTime();
@@ -563,7 +575,6 @@
       return;
     }
 
-    // C) tras operación o tras truco mostrado
     if (currentInput === 'Error') return;
     const currentValue = parseFloat(currentInput);
     if (!isFinite(currentValue)) return;
@@ -595,7 +606,6 @@
       return;
     }
 
-    // D) '=' normal
     if (pendingOp && previousValue !== null) {
       const result = performOperation(previousValue, currentValue, pendingOp);
       if (result === 'Error') {
@@ -627,7 +637,6 @@
     updateDisplay();
   }
 
-  // --- Eventos ---
   let lastPointerTime = 0;
 
   function handleButton(btn) {
@@ -639,7 +648,7 @@
       case 'percent': percent(); break;
       case 'decimal': inputDecimal(); break;
       case 'equals': equals(); break;
-      case 'calc-icon': /* decorativo, no hace nada */ break;
+      case 'calc-icon': break;
       case 'add':
       case 'subtract':
       case 'multiply':
