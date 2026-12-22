@@ -51,23 +51,24 @@
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-end;
-    padding: 0 20px 6px 20px;
+    padding: 0 24px 8px 24px;
     min-height: 0;
     overflow: hidden;
   }
 
   .history {
     color: #8a8a8a;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 300;
     letter-spacing: -0.3px;
-    height: 28px;
+    height: 30px;
     opacity: 0;
     transition: opacity 0.12s ease;
     margin-bottom: 2px;
     white-space: nowrap;
     max-width: 100%;
     overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .history.show { opacity: 1; }
@@ -76,20 +77,22 @@
     color: #fff;
     font-size: 96px;
     font-weight: 200;
-    letter-spacing: -3px;
+    letter-spacing: -2.5px;
     line-height: 1;
     text-align: right;
     width: 100%;
+    overflow: hidden;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-    transition: font-size 0.06s ease;
+    transition: font-size 0.08s ease;
   }
 
+  /* Teclado 4 columnas, pero última fila con 3 elementos (icono, 0 ancho, =) */
   .buttons {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 12px;
-    padding: 0 14px 12px 14px;
+    padding: 0 14px 16px 14px;
   }
 
   .btn {
@@ -109,8 +112,6 @@
     font-family: inherit;
     line-height: 1;
     position: relative;
-    -webkit-user-select: none;
-    user-select: none;
     touch-action: manipulation;
   }
 
@@ -126,7 +127,7 @@
 
   .btn.op {
     background: #ff9f0a;
-    font-size: 44px;
+    font-size: 42px;
     font-weight: 400;
   }
 
@@ -137,11 +138,22 @@
     color: #ff9f0a;
   }
 
-  .btn.op .op-icon {
-    width: 36px;
-    height: 36px;
-    display: block;
+  /* Fila inferior: icono (1 col) + 0 alargado (2 col) + = (1 col) */
+  .btn.calc-icon {
+    grid-column: span 1;
+    font-size: 30px;
   }
+
+  .btn.zero {
+    grid-column: span 2;
+    aspect-ratio: auto;
+    border-radius: 50px;
+    justify-content: flex-start;
+    padding-left: 34px;
+    font-size: 36px;
+  }
+
+  .btn.clear .txt { font-size: 28px; }
 
   .btn .icon {
     width: 30px;
@@ -149,16 +161,25 @@
     display: block;
   }
 
-  .btn.clear .txt { font-size: 28px; }
+  .btn.calc-icon .icon {
+    width: 34px;
+    height: 34px;
+  }
 
   @media (max-height: 780px) {
-    .buttons { gap: 10px; padding: 0 12px 10px 12px; }
-    .btn.op .op-icon { width: 32px; height: 32px; }
+    .result { font-size: 76px; }
+    .btn { font-size: 32px; }
+    .btn.op { font-size: 36px; }
+    .btn.zero { font-size: 32px; }
+    .buttons { gap: 10px; padding: 0 12px 12px 12px; }
   }
 
   @media (max-height: 680px) {
-    .buttons { gap: 8px; padding: 0 10px 8px 10px; }
-    .btn.op .op-icon { width: 28px; height: 28px; }
+    .result { font-size: 64px; }
+    .btn { font-size: 28px; }
+    .btn.op { font-size: 32px; }
+    .btn.zero { font-size: 28px; }
+    .buttons { gap: 8px; padding: 0 10px 10px 10px; }
   }
 </style>
 </head>
@@ -169,53 +190,44 @@
       <div class="result" id="result">0</div>
     </div>
     <div class="buttons" id="buttons">
-      <button class="btn func clear" id="clearBtn" data-action="clear"><span class="txt">AC</span></button>
+      <button class="btn func clear" id="clearBtn" data-action="clear">
+        <span class="txt">AC</span>
+      </button>
       <button class="btn func" data-action="sign">+/−</button>
       <button class="btn func" data-action="percent">%</button>
-      <button class="btn op" data-action="divide">
-        <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
-          <circle cx="18" cy="9" r="2.2"/>
-          <rect x="8" y="16.5" width="20" height="2.6" rx="1.3"/>
-          <circle cx="18" cy="27" r="2.2"/>
-        </svg>
-      </button>
+      <button class="btn op" data-action="divide">÷</button>
 
       <button class="btn" data-num="7">7</button>
       <button class="btn" data-num="8">8</button>
       <button class="btn" data-num="9">9</button>
-      <button class="btn op" data-action="multiply">
-        <svg class="op-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-          <path d="M10 10 L26 26 M26 10 L10 26"/>
-        </svg>
-      </button>
+      <button class="btn op" data-action="multiply">×</button>
 
       <button class="btn" data-num="4">4</button>
       <button class="btn" data-num="5">5</button>
       <button class="btn" data-num="6">6</button>
-      <button class="btn op" data-action="subtract">
-        <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
-          <rect x="8" y="16.5" width="20" height="2.6" rx="1.3"/>
-        </svg>
-      </button>
+      <button class="btn op" data-action="subtract">−</button>
 
       <button class="btn" data-num="1">1</button>
       <button class="btn" data-num="2">2</button>
       <button class="btn" data-num="3">3</button>
-      <button class="btn op" data-action="add">
-        <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
-          <rect x="8" y="16.5" width="20" height="2.6" rx="1.3"/>
-          <rect x="16.7" y="8" width="2.6" height="20" rx="1.3"/>
-        </svg>
-      </button>
+      <button class="btn op" data-action="add">+</button>
 
-      <button class="btn" data-num="0">0</button>
-      <button class="btn" data-action="decimal">.</button>
-      <button class="btn op" data-action="equals">
-        <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
-          <rect x="8" y="12.2" width="20" height="2.6" rx="1.3"/>
-          <rect x="8" y="21.2" width="20" height="2.6" rx="1.3"/>
+      <!-- Fila inferior: icono calculadora | 0 alargado | . | = -->
+      <button class="btn calc-icon" data-action="calc-icon" aria-label="Calculadora">
+        <svg class="icon" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="3" width="22" height="28" rx="5"/>
+          <rect x="10" y="7" width="14" height="6" rx="1.5"/>
+          <circle cx="11.5" cy="18" r="1.4" fill="currentColor" stroke="none"/>
+          <circle cx="17" cy="18" r="1.4" fill="currentColor" stroke="none"/>
+          <circle cx="22.5" cy="18" r="1.4" fill="currentColor" stroke="none"/>
+          <circle cx="11.5" cy="23" r="1.4" fill="currentColor" stroke="none"/>
+          <circle cx="17" cy="23" r="1.4" fill="currentColor" stroke="none"/>
+          <circle cx="22.5" cy="23" r="1.4" fill="currentColor" stroke="none"/>
         </svg>
       </button>
+      <button class="btn zero" data-num="0">0</button>
+      <button class="btn" data-action="decimal">.</button>
+      <button class="btn op" data-action="equals">=</button>
     </div>
   </div>
 
@@ -226,6 +238,7 @@
   const buttonsEl = document.getElementById('buttons');
   const clearBtn = document.getElementById('clearBtn');
 
+  // --- Estado normal ---
   let currentInput = '0';
   let previousValue = null;
   let pendingOp = null;
@@ -234,15 +247,15 @@
   let lastOp = null;
   let lastOperand = null;
 
+  // --- Truco ---
   let trickValue = null;
   let trickShown = false;
   let armedFirstEquals = false;
   let armedNumber = '';
   let lastRealResult = null;
 
+  const MAX_DIGITS = 9;
   const MAGIC_DATETIME = '111';
-  const BASE_FONT_SIZE = 96;
-  const MIN_FONT_SIZE = 22;
 
   function pad2(n) { return String(n).padStart(2, '0'); }
 
@@ -251,52 +264,48 @@
     return `${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}${pad2(now.getHours())}${pad2(now.getMinutes())}`;
   }
 
-  function formatForDisplay(raw) {
-    if (raw === 'Error') return 'Error';
-    if (raw.includes('.')) {
-      const [intPart, decPart] = raw.split('.');
-      if (intPart.includes('e') || intPart.includes('E')) return raw;
+  // Formato de número con separadores de miles, como iOS.
+  // NO recorta: ajustamos la fuente para que siempre quepa.
+  function formatNumber(numStr) {
+    if (numStr === 'Error') return 'Error';
+    if (numStr.includes('.')) {
+      const [intPart, decPart] = numStr.split('.');
       const intFmt = Number(intPart).toLocaleString('en-US', { maximumFractionDigits: 0 });
       return intFmt + '.' + decPart;
     }
-    if (/e/i.test(raw)) return raw;
-    const n = Number(raw);
+    const n = Number(numStr);
     if (!isFinite(n)) return 'Error';
-    return n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    return n.toLocaleString('en-US', { maximumFractionDigits: 9 });
   }
 
-  // Escalado proporcional y suave: mide el ancho natural del texto con una
-  // fuente de referencia y calcula el tamaño exacto para que quepa.
-  function fitResultFontSize(text) {
-    const container = resultEl.parentElement;
-    const maxWidth = container.clientWidth - 40;
-    if (maxWidth <= 0) return;
-
-    // Medir ancho natural con fuente base
-    resultEl.style.fontSize = BASE_FONT_SIZE + 'px';
-    const naturalWidth = resultEl.scrollWidth;
-    if (naturalWidth <= maxWidth) return;
-
-    // Escalar proporcionalmente
-    let scaled = Math.floor(BASE_FONT_SIZE * (maxWidth / naturalWidth));
-    if (scaled < MIN_FONT_SIZE) scaled = MIN_FONT_SIZE;
-    resultEl.style.fontSize = scaled + 'px';
-
-    // Ajuste fino por si el redondeo deja 1-2px de sobra
-    while (scaled > MIN_FONT_SIZE && resultEl.scrollWidth > maxWidth) {
-      scaled -= 1;
-      resultEl.style.fontSize = scaled + 'px';
-    }
+  // Ajuste de fuente para que SIEMPRE quepa en una sola línea sin recortarse
+  function fitFont(text) {
+    const len = text.length;
+    // Escala estilo iOS: 96px para pocos caracteres, baja según crece
+    if (len <= 6) return 96;
+    if (len <= 7) return 88;
+    if (len <= 8) return 80;
+    if (len <= 9) return 72;
+    if (len <= 10) return 64;
+    if (len <= 11) return 58;
+    if (len <= 12) return 52;
+    if (len <= 13) return 48;
+    if (len <= 14) return 44;
+    if (len <= 15) return 40;
+    if (len <= 16) return 36;
+    if (len <= 18) return 32;
+    return 28;
   }
 
   function updateDisplay() {
-    const displayText = formatForDisplay(currentInput);
+    const displayText = formatNumber(currentInput);
     resultEl.textContent = displayText;
-    fitResultFontSize(displayText);
+    resultEl.style.fontSize = fitFont(displayText) + 'px';
 
+    // Historial
     if (pendingOp && previousValue !== null) {
       const opSymbol = { add: '+', subtract: '−', multiply: '×', divide: '÷' }[pendingOp];
-      historyEl.textContent = formatForDisplay(String(previousValue)) + ' ' + opSymbol;
+      historyEl.textContent = formatNumber(String(previousValue)) + ' ' + opSymbol;
       historyEl.classList.add('show');
     } else {
       historyEl.classList.remove('show');
@@ -304,6 +313,7 @@
 
     updateClearButton();
 
+    // Operador seleccionado
     buttonsEl.querySelectorAll('.op').forEach(b => b.classList.remove('selected'));
     if (pendingOp && waitingForOperand) {
       const activeBtn = buttonsEl.querySelector(`[data-action="${pendingOp}"]`);
@@ -314,12 +324,10 @@
   const ICON_DEL = '<svg class="icon" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h13a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H11L3 15l8-9z"/><path d="M15 11l6 8M21 11l-6 8"/></svg>';
 
   function updateClearButton() {
-    const showAC = currentInput === '0' && !pendingOp
-      && (!justEvaluated || armedFirstEquals || trickValue !== null);
-    const atInitialZero = currentInput === '0' && !pendingOp && !justEvaluated
-      && !armedFirstEquals && trickValue === null;
-
-    if (showAC || atInitialZero) {
+    // Si está mostrando 0 inicial (incluido tras truco/fake reset) -> AC
+    // Si hay dígitos escritos -> icono borrar
+    const showingFreshZero = currentInput === '0' && !pendingOp;
+    if (showingFreshZero) {
       clearBtn.innerHTML = '<span class="txt">AC</span>';
       clearBtn.dataset.mode = 'ac';
     } else {
@@ -338,7 +346,10 @@
   }
 
   function cancelArmed() {
-    if (armedFirstEquals) { armedFirstEquals = false; armedNumber = ''; }
+    if (armedFirstEquals) {
+      armedFirstEquals = false;
+      armedNumber = '';
+    }
   }
 
   function showFakeReset() {
@@ -369,6 +380,8 @@
         justEvaluated = false;
         trickShown = false;
       } else {
+        const digitsOnly = currentInput.replace('-', '').replace('.', '');
+        if (digitsOnly.length >= MAX_DIGITS) return;
         if (currentInput === '0') currentInput = digit;
         else currentInput += digit;
       }
@@ -405,14 +418,19 @@
   function clearAll() {
     if (clearBtn.dataset.mode === 'del') {
       cancelArmed();
-      if (currentInput === 'Error') currentInput = '0';
-      else if (currentInput.length > 1 && !justEvaluated) currentInput = currentInput.slice(0, -1);
-      else currentInput = '0';
+      if (currentInput === 'Error') {
+        currentInput = '0';
+      } else if (currentInput.length > 1 && !justEvaluated) {
+        currentInput = currentInput.slice(0, -1);
+      } else {
+        currentInput = '0';
+      }
       waitingForOperand = false;
       justEvaluated = false;
       updateDisplay();
       return;
     }
+    // AC
     currentInput = '0';
     previousValue = null;
     pendingOp = null;
@@ -441,7 +459,11 @@
     cancelArmed();
     if (currentInput === 'Error') return;
     let value = parseFloat(currentInput);
-    if (!isFinite(value)) { currentInput = 'Error'; updateDisplay(); return; }
+    if (!isFinite(value)) {
+      currentInput = 'Error';
+      updateDisplay();
+      return;
+    }
     if (pendingOp === 'add' || pendingOp === 'subtract') {
       const base = previousValue ?? 0;
       value = (base * value) / 100;
@@ -456,8 +478,12 @@
   function cleanNumber(num) {
     if (!isFinite(num)) return 'Error';
     let str = num.toPrecision(12);
-    if (str.includes('.')) str = str.replace(/0+$/, '').replace(/\.$/, '');
-    if (Math.abs(num) < 1e-9 && num !== 0) str = num.toExponential(5);
+    if (str.includes('.')) {
+      str = str.replace(/0+$/, '').replace(/\.$/, '');
+    }
+    if (Math.abs(num) < 1e-9 && num !== 0) {
+      str = num.toExponential(5);
+    }
     return str;
   }
 
@@ -510,6 +536,7 @@
   }
 
   function equals() {
+    // A) segundo '=' tras número virgen -> fijar truco
     if (armedFirstEquals) {
       armedFirstEquals = false;
       trickValue = armedNumber;
@@ -520,6 +547,7 @@
       return;
     }
 
+    // B) primer '=' sobre número virgen -> 0 + AC, arma (o 111 -> fecha)
     if (isFreshNumber()) {
       if (currentInput === MAGIC_DATETIME) {
         trickValue = captureDateTime();
@@ -535,6 +563,7 @@
       return;
     }
 
+    // C) tras operación o tras truco mostrado
     if (currentInput === 'Error') return;
     const currentValue = parseFloat(currentInput);
     if (!isFinite(currentValue)) return;
@@ -555,6 +584,7 @@
         if (r !== 'Error') realResult = cleanNumber(r);
       }
       lastRealResult = realResult;
+
       currentInput = trickValue;
       trickShown = true;
       previousValue = null;
@@ -565,6 +595,7 @@
       return;
     }
 
+    // D) '=' normal
     if (pendingOp && previousValue !== null) {
       const result = performOperation(previousValue, currentValue, pendingOp);
       if (result === 'Error') {
@@ -596,6 +627,7 @@
     updateDisplay();
   }
 
+  // --- Eventos ---
   let lastPointerTime = 0;
 
   function handleButton(btn) {
@@ -607,8 +639,13 @@
       case 'percent': percent(); break;
       case 'decimal': inputDecimal(); break;
       case 'equals': equals(); break;
-      case 'add': case 'subtract': case 'multiply': case 'divide':
-        setOperation(action); break;
+      case 'calc-icon': /* decorativo, no hace nada */ break;
+      case 'add':
+      case 'subtract':
+      case 'multiply':
+      case 'divide':
+        setOperation(action);
+        break;
     }
   }
 
@@ -656,10 +693,6 @@
     if (now - lastTouchEnd <= 300) e.preventDefault();
     lastTouchEnd = now;
   }, { passive: false });
-
-  window.addEventListener('resize', () => {
-    fitResultFontSize(resultEl.textContent || '0');
-  });
 
   updateDisplay();
 })();
