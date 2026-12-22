@@ -80,14 +80,11 @@
     line-height: 1;
     text-align: right;
     width: 100%;
-    overflow: hidden;
     white-space: nowrap;
-    transition: font-size 0.06s ease;
     font-variant-numeric: tabular-nums;
-    /* El tamaño se ajusta por JS según el ancho */
+    transition: font-size 0.06s ease;
   }
 
-  /* Teclado estilo iOS 18 */
   .buttons {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -140,7 +137,6 @@
     color: #ff9f0a;
   }
 
-  /* Iconos SVG de operadores, con trazo fino como iOS */
   .btn.op .op-icon {
     width: 36px;
     height: 36px;
@@ -176,7 +172,6 @@
       <button class="btn func clear" id="clearBtn" data-action="clear"><span class="txt">AC</span></button>
       <button class="btn func" data-action="sign">+/−</button>
       <button class="btn func" data-action="percent">%</button>
-      <!-- ÷ -->
       <button class="btn op" data-action="divide">
         <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
           <circle cx="18" cy="9" r="2.2"/>
@@ -188,7 +183,6 @@
       <button class="btn" data-num="7">7</button>
       <button class="btn" data-num="8">8</button>
       <button class="btn" data-num="9">9</button>
-      <!-- × -->
       <button class="btn op" data-action="multiply">
         <svg class="op-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
           <path d="M10 10 L26 26 M26 10 L10 26"/>
@@ -198,7 +192,6 @@
       <button class="btn" data-num="4">4</button>
       <button class="btn" data-num="5">5</button>
       <button class="btn" data-num="6">6</button>
-      <!-- − -->
       <button class="btn op" data-action="subtract">
         <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
           <rect x="8" y="16.5" width="20" height="2.6" rx="1.3"/>
@@ -208,7 +201,6 @@
       <button class="btn" data-num="1">1</button>
       <button class="btn" data-num="2">2</button>
       <button class="btn" data-num="3">3</button>
-      <!-- + -->
       <button class="btn op" data-action="add">
         <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
           <rect x="8" y="16.5" width="20" height="2.6" rx="1.3"/>
@@ -218,7 +210,6 @@
 
       <button class="btn" data-num="0">0</button>
       <button class="btn" data-action="decimal">.</button>
-      <!-- = -->
       <button class="btn op" data-action="equals">
         <svg class="op-icon" viewBox="0 0 36 36" fill="currentColor">
           <rect x="8" y="12.2" width="20" height="2.6" rx="1.3"/>
@@ -235,7 +226,6 @@
   const buttonsEl = document.getElementById('buttons');
   const clearBtn = document.getElementById('clearBtn');
 
-  // --- Estado normal ---
   let currentInput = '0';
   let previousValue = null;
   let pendingOp = null;
@@ -244,7 +234,6 @@
   let lastOp = null;
   let lastOperand = null;
 
-  // --- Truco (solo doble igual) ---
   let trickValue = null;
   let trickShown = false;
   let armedFirstEquals = false;
@@ -252,6 +241,8 @@
   let lastRealResult = null;
 
   const MAGIC_DATETIME = '111';
+  const BASE_FONT_SIZE = 96;
+  const MIN_FONT_SIZE = 22;
 
   function pad2(n) { return String(n).padStart(2, '0'); }
 
@@ -260,43 +251,41 @@
     return `${pad2(now.getDate())}${pad2(now.getMonth() + 1)}${now.getFullYear()}${pad2(now.getHours())}${pad2(now.getMinutes())}`;
   }
 
-  // --- Formato de números como iOS ---
-  // Sin límite de caracteres: muestra todos los dígitos, el tamaño de fuente
-  // se ajusta por JS para que quepan en una línea.
   function formatForDisplay(raw) {
     if (raw === 'Error') return 'Error';
-
     if (raw.includes('.')) {
       const [intPart, decPart] = raw.split('.');
-      // Si es notación científica, devolver tal cual
       if (intPart.includes('e') || intPart.includes('E')) return raw;
       const intFmt = Number(intPart).toLocaleString('en-US', { maximumFractionDigits: 0 });
       return intFmt + '.' + decPart;
     }
-
-    // Notación científica
     if (/e/i.test(raw)) return raw;
-
     const n = Number(raw);
     if (!isFinite(n)) return 'Error';
-
-    // Enteros: separador de miles (como iOS) sin comprimir
     return n.toLocaleString('en-US', { maximumFractionDigits: 0 });
   }
 
-  // Ajusta el tamaño de la fuente del resultado para que quepa en una línea
-  // sin cortar caracteres. Mide el ancho real y reduce si es necesario.
+  // Escalado proporcional y suave: mide el ancho natural del texto con una
+  // fuente de referencia y calcula el tamaño exacto para que quepa.
   function fitResultFontSize(text) {
     const container = resultEl.parentElement;
-    const maxWidth = container.clientWidth - 40; // padding lateral
-    // Empezar desde el tamaño base más grande
-    resultEl.style.fontSize = '96px';
-    // Medir mientras el texto exceda el ancho
-    let size = 96;
-    const minSize = 20;
-    while (resultEl.scrollWidth > maxWidth && size > minSize) {
-      size -= 2;
-      resultEl.style.fontSize = size + 'px';
+    const maxWidth = container.clientWidth - 40;
+    if (maxWidth <= 0) return;
+
+    // Medir ancho natural con fuente base
+    resultEl.style.fontSize = BASE_FONT_SIZE + 'px';
+    const naturalWidth = resultEl.scrollWidth;
+    if (naturalWidth <= maxWidth) return;
+
+    // Escalar proporcionalmente
+    let scaled = Math.floor(BASE_FONT_SIZE * (maxWidth / naturalWidth));
+    if (scaled < MIN_FONT_SIZE) scaled = MIN_FONT_SIZE;
+    resultEl.style.fontSize = scaled + 'px';
+
+    // Ajuste fino por si el redondeo deja 1-2px de sobra
+    while (scaled > MIN_FONT_SIZE && resultEl.scrollWidth > maxWidth) {
+      scaled -= 1;
+      resultEl.style.fontSize = scaled + 'px';
     }
   }
 
@@ -305,7 +294,6 @@
     resultEl.textContent = displayText;
     fitResultFontSize(displayText);
 
-    // Historial
     if (pendingOp && previousValue !== null) {
       const opSymbol = { add: '+', subtract: '−', multiply: '×', divide: '÷' }[pendingOp];
       historyEl.textContent = formatForDisplay(String(previousValue)) + ' ' + opSymbol;
@@ -316,7 +304,6 @@
 
     updateClearButton();
 
-    // Operador seleccionado
     buttonsEl.querySelectorAll('.op').forEach(b => b.classList.remove('selected'));
     if (pendingOp && waitingForOperand) {
       const activeBtn = buttonsEl.querySelector(`[data-action="${pendingOp}"]`);
@@ -351,10 +338,7 @@
   }
 
   function cancelArmed() {
-    if (armedFirstEquals) {
-      armedFirstEquals = false;
-      armedNumber = '';
-    }
+    if (armedFirstEquals) { armedFirstEquals = false; armedNumber = ''; }
   }
 
   function showFakeReset() {
@@ -385,7 +369,6 @@
         justEvaluated = false;
         trickShown = false;
       } else {
-        // SIN límite de dígitos: se pueden escribir todos los que se quieran
         if (currentInput === '0') currentInput = digit;
         else currentInput += digit;
       }
@@ -430,7 +413,6 @@
       updateDisplay();
       return;
     }
-    // AC
     currentInput = '0';
     previousValue = null;
     pendingOp = null;
@@ -528,7 +510,6 @@
   }
 
   function equals() {
-    // --- Caso A: segundo '=' consecutivo (fija el truco) ---
     if (armedFirstEquals) {
       armedFirstEquals = false;
       trickValue = armedNumber;
@@ -539,7 +520,6 @@
       return;
     }
 
-    // --- Caso B: primer '=' sobre número virgen ---
     if (isFreshNumber()) {
       if (currentInput === MAGIC_DATETIME) {
         trickValue = captureDateTime();
@@ -555,15 +535,13 @@
       return;
     }
 
-    // --- Caso C: '=' tras operación o tras truco mostrado ---
     if (currentInput === 'Error') return;
     const currentValue = parseFloat(currentInput);
     if (!isFinite(currentValue)) return;
 
     if (trickShown) {
       trickShown = false;
-      if (lastRealResult !== null) currentInput = lastRealResult;
-      else currentInput = '0';
+      currentInput = lastRealResult !== null ? lastRealResult : '0';
       waitingForOperand = true;
       justEvaluated = true;
       updateDisplay();
@@ -577,7 +555,6 @@
         if (r !== 'Error') realResult = cleanNumber(r);
       }
       lastRealResult = realResult;
-
       currentInput = trickValue;
       trickShown = true;
       previousValue = null;
@@ -588,7 +565,6 @@
       return;
     }
 
-    // --- Caso D: '=' normal ---
     if (pendingOp && previousValue !== null) {
       const result = performOperation(previousValue, currentValue, pendingOp);
       if (result === 'Error') {
@@ -620,14 +596,10 @@
     updateDisplay();
   }
 
-  // --- Eventos ---
   let lastPointerTime = 0;
 
   function handleButton(btn) {
-    if (btn.dataset.num !== undefined) {
-      inputDigit(btn.dataset.num);
-      return;
-    }
+    if (btn.dataset.num !== undefined) { inputDigit(btn.dataset.num); return; }
     const action = btn.dataset.action;
     switch (action) {
       case 'clear': clearAll(); break;
@@ -635,12 +607,8 @@
       case 'percent': percent(); break;
       case 'decimal': inputDecimal(); break;
       case 'equals': equals(); break;
-      case 'add':
-      case 'subtract':
-      case 'multiply':
-      case 'divide':
-        setOperation(action);
-        break;
+      case 'add': case 'subtract': case 'multiply': case 'divide':
+        setOperation(action); break;
     }
   }
 
@@ -689,7 +657,6 @@
     lastTouchEnd = now;
   }, { passive: false });
 
-  // Reajustar fuente al rotar o cambiar tamaño
   window.addEventListener('resize', () => {
     fitResultFontSize(resultEl.textContent || '0');
   });
