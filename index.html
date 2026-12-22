@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Calculadora</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  html, body {
+    height: 100%;
+    background: #000;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .phone {
+    width: 100%;
+    height: 100%;
+    max-width: 430px;
+    max-height: 932px;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .display {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: 0 24px 12px 24px;
+    min-height: 0;
+  }
+
+  .history {
+    color: #8a8a8a;
+    font-size: 26px;
+    font-weight: 300;
+    letter-spacing: -0.5px;
+    height: 32px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    margin-bottom: 4px;
+  }
+
+  .history.show {
+    opacity: 1;
+  }
+
+  .result {
+    color: #fff;
+    font-size: 84px;
+    font-weight: 200;
+    letter-spacing: -2px;
+    line-height: 1;
+    text-align: right;
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: font-size 0.1s ease;
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    padding: 0 16px 28px 16px;
+  }
+
+  .btn {
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: none;
+    font-size: 38px;
+    font-weight: 400;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.12s ease, transform 0.08s ease;
+    color: #fff;
+    background: #333333;
+    font-family: inherit;
+    line-height: 1;
+  }
+
+  .btn:active {
+    background: #737373;
+    transform: scale(0.97);
+  }
+
+  .btn.func {
+    background: #a5a5a5;
+    color: #000;
+    font-weight: 500;
+  }
+
+  .btn.func:active {
+    background: #d9d9d9;
+  }
+
+  .btn.op {
+    background: #ff9f0a;
+    font-size: 44px;
+    font-weight: 400;
+  }
+
+  .btn.op:active {
+    background: #ffd08a;
+  }
+
+  .btn.op.selected {
+    background: #fff;
+    color: #ff9f0a;
+  }
+
+  .btn.zero {
+    grid-column: span 2;
+    aspect-ratio: auto;
+    border-radius: 50px;
+    justify-content: flex-start;
+    padding-left: 38px;
+  }
+
+  .btn.clear {
+    font-size: 32px;
+  }
+
+  @media (max-height: 750px) {
+    .result { font-size: 68px; }
+    .btn { font-size: 32px; }
+    .btn.op { font-size: 38px; }
+    .buttons { gap: 11px; padding-bottom: 20px; }
+    .display { padding-bottom: 8px; }
+  }
+
+  @media (max-height: 650px) {
+    .result { font-size: 56px; }
+    .btn { font-size: 28px; }
+    .btn.op { font-size: 32px; }
+    .buttons { gap: 9px; padding-bottom: 14px; }
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="display">
+      <div class="history" id="history"></div>
+      <div class="result" id="result">0</div>
+    </div>
+    <div class="buttons" id="buttons">
+      <button class="btn func clear" data-action="clear">AC</button>
+      <button class="btn func" data-action="sign">+/−</button>
+      <button class="btn func" data-action="percent">%</button>
+      <button class="btn op" data-action="divide">÷</button>
+
+      <button class="btn" data-num="7">7</button>
+      <button class="btn" data-num="8">8</button>
+      <button class="btn" data-num="9">9</button>
+      <button class="btn op" data-action="multiply">×</button>
+
+      <button class="btn" data-num="4">4</button>
+      <button class="btn" data-num="5">5</button>
+      <button class="btn" data-num="6">6</button>
+      <button class="btn op" data-action="subtract">−</button>
+
+      <button class="btn" data-num="1">1</button>
+      <button class="btn" data-num="2">2</button>
+      <button class="btn" data-num="3">3</button>
+      <button class="btn op" data-action="add">+</button>
+
+      <button class="btn zero" data-num="0">0</button>
+      <button class="btn" data-action="decimal">.</button>
+      <button class="btn op" data-action="equals">=</button>
+    </div>
+  </div>
+
+<script>
+(function() {
+  const resultEl = document.getElementById('result');
+  const historyEl = document.getElementById('history');
+  const buttonsEl = document.getElementById('buttons');
+
+  // --- Estado normal de la calculadora ---
+  let currentInput = '0';
+  let previousValue = null;
+  let pendingOp = null;
+  let waitingForOperand = false;
+  let justEvaluated = false;
+  let lastOp = null;
+  let lastOperand = null;
+
+  // --- Estado del truco (invisible) ---
+  // trickValue: valor mágico. Si !== null, la próxima evaluación mostrará este
+  //             valor en vez del resultado real. Persiste para alternar con '='.
+  // trickShown: true si el último '=' mostró el truco (para alternar al real).
+  // armedFirstEquals: el usuario pulsó '=' sobre un número virgen y ya se mostró 0.
+  //                   El siguiente '=' (sin nada en medio) fija el truco con
+  //                   armedNumber. Cualquier otra tecla cancela el armado.
+  let trickValue = null;
+  let trickShown = false;
+  let armedFirstEquals = false;
+  let armedNumber = '';
+  let lastRealResult = null;
+
+  const MAX_DIGITS = 9;
+  const MAGIC_DATETIME = '111';
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function captureDateTime() {
+    const now = new Date();
+    const dd = pad2(now.getDate());
+    const mm = pad2(now.getMonth() + 1);
+    const yyyy = now.getFullYear();
+    const hh = pad2(now.getHours());
+    const min = pad2(now.getMinutes());
+    return `${dd}${mm}${yyyy}${hh}${min}`;
+  }
+
+  function updateDisplay() {
+    let displayText;
+    if (currentInput === 'Error') {
+      displayText = 'Error';
+    } else if (currentInput.includes('.')) {
+      const [intPart, decPart] = currentInput.split('.');
+      displayText = Number(intPart).toLocaleString('en-US') + '.' + decPart;
+    } else if (currentInput === '') {
+      displayText = '0';
+    } else {
+      displayText = Number(currentInput).toLocaleString('en-US', { maximumFractionDigits: 9 });
+    }
+    resultEl.textContent = displayText;
+
+    const len = displayText.length;
+    if (len > 12) resultEl.style.fontSize = '36px';
+    else if (len > 9) resultEl.style.fontSize = '52px';
+    else if (len > 7) resultEl.style.fontSize = '64px';
+    else resultEl.style.fontSize = '';
+
+    if (pendingOp && previousValue !== null) {
+      const opSymbol = { add: '+', subtract: '−', multiply: '×', divide: '÷' }[pendingOp];
+      historyEl.textContent = formatNumber(String(previousValue)) + ' ' + opSymbol;
+      historyEl.classList.add('show');
+    } else {
+      historyEl.classList.remove('show');
+    }
+
+    const clearBtn = buttonsEl.querySelector('[data-action="clear"]');
+    if (clearBtn) {
+      const isClean = currentInput === '0' && !pendingOp && !justEvaluated;
+      clearBtn.textContent = isClean ? 'AC' : 'C';
+    }
+
+    buttonsEl.querySelectorAll('.op').forEach(b => b.classList.remove('selected'));
+    if (pendingOp && waitingForOperand) {
+      const activeBtn = buttonsEl.querySelector(`[data-action="${pendingOp}"]`);
+      if (activeBtn && activeBtn.dataset.action !== 'equals') activeBtn.classList.add('selected');
+    }
+  }
+
+  function formatNumber(numStr) {
+    if (numStr === 'Error') return 'Error';
+    if (numStr.includes('.')) {
+      const [intPart, decPart] = numStr.split('.');
+      const intFormatted = Number(intPart).toLocaleString('en-US', { maximumFractionDigits: 0 });
+      return intFormatted + '.' + decPart;
+    }
+    const n = Number(numStr);
+    if (!isFinite(n)) return 'Error';
+    return n.toLocaleString('en-US', { maximumFractionDigits: 9 });
+  }
+
+  function isFreshNumber() {
+    return previousValue === null
+      && pendingOp === null
+      && !justEvaluated
+      && currentInput !== '0'
+      && currentInput !== ''
+      && currentInput !== 'Error';
+  }
+
+  function cancelArmed() {
+    if (armedFirstEquals) {
+      armedFirstEquals = false;
+      armedNumber = '';
+    }
+  }
+
+  // Efecto visual de "reset falso": muestra 0 pero no borra el estado interno
+  function showFakeReset() {
+    currentInput = '0';
+    previousValue = null;
+    pendingOp = null;
+    waitingForOperand = true;
+    justEvaluated = true;
+  }
+
+  function inputDigit(digit) {
+    cancelArmed();
+    if (currentInput === 'Error') {
+      currentInput = digit;
+      waitingForOperand = false;
+      justEvaluated = false;
+      trickShown = false;
+      updateDisplay();
+      return;
+    }
+    if (waitingForOperand) {
+      currentInput = digit;
+      waitingForOperand = false;
+      justEvaluated = false;
+    } else {
+      if (justEvaluated) {
+        currentInput = digit;
+        justEvaluated = false;
+        trickShown = false;
+      } else {
+        const digitsOnly = currentInput.replace('-', '').replace('.', '');
+        if (digitsOnly.length >= MAX_DIGITS) return;
+        if (currentInput === '0') currentInput = digit;
+        else currentInput += digit;
+      }
+    }
+    updateDisplay();
+  }
+
+  function inputDecimal() {
+    cancelArmed();
+    if (currentInput === 'Error') {
+      currentInput = '0.';
+      waitingForOperand = false;
+      justEvaluated = false;
+      trickShown = false;
+      updateDisplay();
+      return;
+    }
+    if (waitingForOperand) {
+      currentInput = '0.';
+      waitingForOperand = false;
+      justEvaluated = false;
+    } else if (!currentInput.includes('.')) {
+      if (justEvaluated) {
+        currentInput = '0.';
+        justEvaluated = false;
+        trickShown = false;
+      } else {
+        currentInput += '.';
+      }
+    }
+    updateDisplay();
+  }
+
+  function clearAll() {
+    const clearBtn = buttonsEl.querySelector('[data-action="clear"]');
+    if (clearBtn && clearBtn.textContent === 'C') {
+      currentInput = '0';
+      waitingForOperand = false;
+      justEvaluated = false;
+    } else {
+      currentInput = '0';
+      previousValue = null;
+      pendingOp = null;
+      waitingForOperand = false;
+      justEvaluated = false;
+      lastOp = null;
+      lastOperand = null;
+    }
+    trickValue = null;
+    trickShown = false;
+    armedFirstEquals = false;
+    armedNumber = '';
+    lastRealResult = null;
+    updateDisplay();
+  }
+
+  function toggleSign() {
+    cancelArmed();
+    if (currentInput === 'Error') return;
+    if (currentInput === '0') return;
+    if (currentInput.startsWith('-')) currentInput = currentInput.slice(1);
+    else currentInput = '-' + currentInput;
+    updateDisplay();
+  }
+
+  function percent() {
+    cancelArmed();
+    if (currentInput === 'Error') return;
+    let value = parseFloat(currentInput);
+    if (!isFinite(value)) {
+      currentInput = 'Error';
+      updateDisplay();
+      return;
+    }
+    if (pendingOp === 'add' || pendingOp === 'subtract') {
+      const base = previousValue ?? 0;
+      value = (base * value) / 100;
+    } else {
+      value = value / 100;
+    }
+    currentInput = cleanNumber(value);
+    justEvaluated = false;
+    updateDisplay();
+  }
+
+  function cleanNumber(num) {
+    if (!isFinite(num)) return 'Error';
+    let str = num.toPrecision(12);
+    if (str.includes('.')) {
+      str = str.replace(/0+$/, '').replace(/\.$/, '');
+    }
+    if (Math.abs(num) < 1e-9 && num !== 0) {
+      str = num.toExponential(5);
+    }
+    return str;
+  }
+
+  function performOperation(a, b, op) {
+    let result;
+    switch (op) {
+      case 'add': result = a + b; break;
+      case 'subtract': result = a - b; break;
+      case 'multiply': result = a * b; break;
+      case 'divide':
+        if (b === 0) return 'Error';
+        result = a / b;
+        break;
+      default: return b;
+    }
+    if (!isFinite(result)) return 'Error';
+    return parseFloat(result.toPrecision(12));
+  }
+
+  function setOperation(op) {
+    cancelArmed();
+    if (currentInput === 'Error') return;
+    const currentValue = parseFloat(currentInput);
+    if (!isFinite(currentValue)) return;
+
+    trickShown = false;
+
+    if (previousValue !== null && pendingOp && !waitingForOperand) {
+      const result = performOperation(previousValue, currentValue, pendingOp);
+      if (result === 'Error') {
+        currentInput = 'Error';
+        previousValue = null;
+        pendingOp = null;
+        waitingForOperand = false;
+        updateDisplay();
+        return;
+      }
+      previousValue = result;
+      currentInput = cleanNumber(result);
+    } else if (previousValue === null) {
+      previousValue = currentValue;
+    } else {
+      previousValue = currentValue;
+    }
+
+    pendingOp = op;
+    waitingForOperand = true;
+    justEvaluated = false;
+    updateDisplay();
+  }
+
+  function equals() {
+    // --- Caso A: segundo '=' consecutivo tras un número virgen ---
+    // El primer '=' ya mostró 0 (reset falso) y armó el truco.
+    // Ahora fijamos el truco con el PRIMER número que se escribió y
+    // mantenemos el 0 en pantalla.
+    if (armedFirstEquals) {
+      armedFirstEquals = false;
+      trickValue = armedNumber;   // se guarda el PRIMER número
+      armedNumber = '';
+      showFakeReset();            // sigue mostrando 0
+      trickShown = false;
+      updateDisplay();
+      return;
+    }
+
+    // --- Caso B: '=' sobre un número virgen (primer '=') ---
+    if (isFreshNumber()) {
+      // 111 = -> fecha congelada + reset falso
+      if (currentInput === MAGIC_DATETIME) {
+        trickValue = captureDateTime();
+        showFakeReset();
+        trickShown = false;
+        updateDisplay();
+        return;
+      }
+
+      // Número normal: primer '=' -> reset falso (muestra 0) y armamos
+      // la espera de un segundo '=' que fije el truco.
+      armedFirstEquals = true;
+      armedNumber = currentInput;
+      showFakeReset();
+      updateDisplay();
+      return;
+    }
+
+    // --- Caso C: '=' tras una operación o tras un truco mostrado ---
+    if (currentInput === 'Error') return;
+    const currentValue = parseFloat(currentInput);
+    if (!isFinite(currentValue)) return;
+
+    // Si la última evaluación mostró el truco, alternamos al resultado real
+    if (trickShown) {
+      trickShown = false;
+      if (lastRealResult !== null) {
+        currentInput = lastRealResult;
+      } else {
+        currentInput = '0';
+      }
+      waitingForOperand = true;
+      justEvaluated = true;
+      updateDisplay();
+      return;
+    }
+
+    // Si hay un truco armado y aún no se ha mostrado
+    if (trickValue !== null) {
+      // Calculamos el resultado real para poder alternar después
+      let realResult = null;
+      if (pendingOp && previousValue !== null) {
+        const r = performOperation(previousValue, currentValue, pendingOp);
+        if (r !== 'Error') realResult = cleanNumber(r);
+      }
+      lastRealResult = realResult;
+
+      currentInput = trickValue;
+      trickShown = true;
+      previousValue = null;
+      pendingOp = null;
+      waitingForOperand = true;
+      justEvaluated = true;
+      updateDisplay();
+      return;
+    }
+
+    // --- Caso D: '=' normal de la calculadora ---
+    if (pendingOp && previousValue !== null) {
+      const result = performOperation(previousValue, currentValue, pendingOp);
+      if (result === 'Error') {
+        currentInput = 'Error';
+      } else {
+        lastOp = pendingOp;
+        lastOperand = currentValue;
+        currentInput = cleanNumber(result);
+        lastRealResult = currentInput;
+      }
+      previousValue = null;
+      pendingOp = null;
+      waitingForOperand = true;
+      justEvaluated = true;
+    } else if (lastOp && lastOperand !== null && justEvaluated) {
+      const result = performOperation(currentValue, lastOperand, lastOp);
+      if (result === 'Error') {
+        currentInput = 'Error';
+      } else {
+        currentInput = cleanNumber(result);
+        lastRealResult = currentInput;
+      }
+      waitingForOperand = true;
+      justEvaluated = true;
+    } else {
+      justEvaluated = true;
+      waitingForOperand = true;
+    }
+    updateDisplay();
+  }
+
+  // --- Eventos ---
+  buttonsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+
+    if (btn.dataset.num !== undefined) {
+      inputDigit(btn.dataset.num);
+      return;
+    }
+
+    const action = btn.dataset.action;
+    switch (action) {
+      case 'clear': clearAll(); break;
+      case 'sign': toggleSign(); break;
+      case 'percent': percent(); break;
+      case 'decimal': inputDecimal(); break;
+      case 'equals': equals(); break;
+      case 'add':
+      case 'subtract':
+      case 'multiply':
+      case 'divide':
+        setOperation(action);
+        break;
+    }
+  });
+
+  // Teclado físico
+  document.addEventListener('keydown', (e) => {
+    const key = e.key;
+    if (key >= '0' && key <= '9') {
+      inputDigit(key);
+    } else if (key === '.') {
+      inputDecimal();
+    } else if (key === '+') {
+      setOperation('add');
+    } else if (key === '-') {
+      setOperation('subtract');
+    } else if (key === '*' || key === 'x') {
+      setOperation('multiply');
+    } else if (key === '/') {
+      setOperation('divide');
+    } else if (key === 'Enter' || key === '=') {
+      equals();
+    } else if (key === 'Escape' || key === 'c' || key === 'C') {
+      clearAll();
+    } else if (key === '%') {
+      percent();
+    } else if (key === 'Backspace') {
+      cancelArmed();
+      if (currentInput === 'Error') {
+        currentInput = '0';
+      } else if (currentInput.length > 1) {
+        currentInput = currentInput.slice(0, -1);
+      } else {
+        currentInput = '0';
+      }
+      updateDisplay();
+    }
+  });
+
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) e.preventDefault();
+    lastTouchEnd = now;
+  }, { passive: false });
+
+  updateDisplay();
+})();
+</script>
+</body>
+</html>
